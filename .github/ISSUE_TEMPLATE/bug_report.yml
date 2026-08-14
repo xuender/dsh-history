@@ -1,0 +1,67 @@
+name: 🐛 Bug report
+description: Report something that is broken — helps us track severity and fix it faster.
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please search [existing issues](https://github.com/xuender/dsh-history/issues?q=is%3Aissue) first. Do **not** report security vulnerabilities here — use [SECURITY.md](https://github.com/xuender/dsh-history/blob/main/SECURITY.md) instead.
+  - type: textarea
+    id: describe
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps — the more precise, the faster we can fix it.
+      placeholder: |
+        1. Open DSH Web and focus the composer
+        2. Send two messages, then press ↑
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity (choose one)
+      description: Helps us prioritize. See CONTRIBUTING.md for the label scheme.
+      options:
+        - "🔥 critical — blocks me completely / data loss / crash"
+        - "⚠️ major — main feature broken, workaround exists"
+        - "🟢 minor — cosmetic, edge case, or nice-to-have"
+      default: 2
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: dsh-history version and DSH version (e.g. dsh-history 0.1.0, dsh web x.y.z)
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: Browser + OS (e.g. Chrome 126 on macOS 14.5)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console logs / screenshots
+      description: Browser console errors, screenshots, or a screen recording (drag & drop here).
+    validations:
+      required: false

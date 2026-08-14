@@ -1,0 +1,38 @@
+name: ✨ Feature request
+description: Suggest a new feature or improvement.
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! First check [existing issues](https://github.com/xuender/dsh-history/issues?q=is%3Aissue) and [Discussions](https://github.com/xuender/dsh-history/discussions) — it may already be planned or discussed.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem are you trying to solve? Describe the user-facing scenario, not just the desired feature.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How do you imagine it working? Include UI/UX or behavior details if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: What workarounds or alternative designs have you considered?
+    validations:
+      required: false
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Would you like to contribute?
+      description: Newcomers are very welcome — check out [CONTRIBUTING.md](https://github.com/xuender/dsh-history/blob/main/CONTRIBUTING.md) for `good first issue` tasks.
+      options:
+        - label: I'd like to implement this myself
+          required: false
