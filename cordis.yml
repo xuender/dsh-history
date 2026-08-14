@@ -1,0 +1,15 @@
+# dsh-history patch overlay — insert the plugin entry into the loader tree.
+# Load with:  dsh web --patch /absolute/path/to/dsh-history/cordis.yml
+#
+# `name` MUST be a bare package name that resolves from BOTH resolution trees:
+#   - the host loader imports it as a bare specifier (resolved from the dsh
+#     installation's node_modules), and
+#   - the client-modules scanner resolves `name + "/package.json"` from the
+#     profile directory ($DSH_HOME/profiles/<profile>/node_modules, then the
+#     flat fallback $DSH_HOME/profiles/node_modules).
+# Set that up with two symlinks pointing at this package directory:
+#   ln -s <abs>/dsh-history $DSH_HOME/profiles/node_modules/dsh-history
+#   ln -s <abs>/dsh-history <dsh-install>/node_modules/dsh-history
+- insert:
+    - id: dsh-history
+      name: dsh-history
