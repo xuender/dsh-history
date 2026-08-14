@@ -19,5 +19,8 @@
       ]
     }
   },
+  "scripts": {
+    "test": "node scripts/smoke-test.mjs"
+  },
   "license": "MIT"
 }

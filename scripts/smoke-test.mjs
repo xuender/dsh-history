@@ -14,8 +14,23 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
-const require = createRequire('/home/ender/.npm/_npx/1e7f6d9597241db0/node_modules/')
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+// `react` is provided by the DSH host at runtime; this package declares no
+// dependency on it. The factory's `require('react')` only needs to resolve to
+// *something* here — the dock component is never rendered in this test — so we
+// prefer a real React when one is resolvable (project or upward node_modules)
+// and fall back to a minimal stub otherwise. This keeps the test portable
+// instead of hard-coding a host-specific npx cache path.
+const requireFromHere = createRequire(import.meta.url)
+let react
+try {
+  react = requireFromHere('react')
+  console.log(`  info — using react from ${requireFromHere.resolve('react')}`)
+} catch {
+  react = { version: 'stub' }
+  console.log('  warn — react not resolvable; using a stub (the dock component is not rendered here)')
+}
 
 let assertCount = 0
 function assert(cond, label) {
@@ -46,10 +61,8 @@ new Function('window', 'document', 'HTMLElement', 'URL', 'decodeURIComponent', b
 assert(registrations.length === 1, 'exactly one factory registered')
 assert(registrations[0].id === 'dsh-history', `derived id "dsh-history" (got "${registrations[0].id}")`)
 
-// 2. materialize the factory with a real React for the seed require
+// 2. materialize the factory, seeding `require('react')`
 const factory = registrations[0].factory
-const react = require('react')
-const moduleObject = { exports: {} }
 const mod = factory((spec) => {
   if (spec === 'react') return react
   throw new Error(`unexpected require: ${spec}`)
@@ -119,8 +132,18 @@ assert(capRec.entries[0] === 'cmd-5' && capRec.entries[capRec.entries.length - 1
 
 // command line reconstruction
 assert(h.commandLineOf({ name: 'goal', args: ' x' }) === '/goal x', 'command line keeps one leading space')
+assert(h.commandLineOf({ name: 'goal', args: 'x' }) === '/goal x', 'command line adds a space when args lacks one')
+assert(h.commandLineOf({ name: 'goal', args: '  a  b  ' }) === '/goal a  b', 'command line trims edges, keeps inner spacing')
 assert(h.commandLineOf({ name: null, args: null }) === '', 'null command name yields empty')
 assert(h.textOfContent([{ type: 'text', text: 'a' }, { type: 'tool-call', id: '1' }]) === 'a', 'textOfContent extracts text blocks')
+
+// defensive: missing/empty inputs must not throw
+assert(h.textOfContent(undefined) === '', 'textOfContent tolerates undefined')
+assert(h.textOfContent(null) === '', 'textOfContent tolerates null')
+const emptyRec = h.recordOf('session-empty-scan')
+h.scanNodes(emptyRec, undefined)
+h.scanNodes(emptyRec, null)
+assert(emptyRec.entries.length === 0 && emptyRec.lastSeq === -1, 'scanNodes tolerates missing nodes')
 
 // per-session isolation
 assert(h.recordOf('session-b').entries.length === 0, 'session history isolated')

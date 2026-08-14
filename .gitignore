@@ -1,0 +1,8 @@
+# Reasonix agent metadata (local workspace state)
+.reasonix/
+
+# dependencies
+node_modules/
+
+# logs
+*.log
